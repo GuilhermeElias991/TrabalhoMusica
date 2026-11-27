@@ -1,0 +1,11 @@
+{
+  "name": "identificador-de-acordes",
+  "version": "1.0.0",
+  "description": "Identifica acordes musicais por upload de áudio ou microfone usando um modelo do Teachable Machine treinado com espectrogramas.",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/test-dsp.js",
+    "samples": "node tests/make-samples.js"
+  }
+}

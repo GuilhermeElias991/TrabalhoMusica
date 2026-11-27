@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qual Acorde?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎸</text></svg>">
+</head>
+<body>
+  <header class="hero">
+    <div class="floating-notes" aria-hidden="true">
+      <span style="left:8%;top:30%">♪</span>
+      <span style="left:18%;top:68%;animation-delay:1.5s">♫</span>
+      <span style="right:12%;top:26%;animation-delay:.8s">♩</span>
+      <span style="right:6%;top:64%;animation-delay:2.2s">♬</span>
+    </div>
+
+    <div class="topnav">
+      <a class="brand" href="index.html" aria-label="Início">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 4C18 4 6 10 6 22c0 16 16 34 26 38 10-4 26-22 26-38C58 10 46 4 32 4z" fill="var(--accent)"/>
+          <path d="M36 16v20.5a6 6 0 1 1-3-5.2V20l10-2.5v-4L36 16z" fill="#fff"/>
+        </svg>
+        Qual Acorde?
+      </a>
+      <nav aria-label="Páginas">
+        <a href="index.html" aria-current="page">Identificar</a>
+        <a href="dataset.html">Criar dataset</a>
+      </nav>
+    </div>
+
+    <h1>Toque um acorde.<br><em>A gente diz qual é.</em></h1>
+    <p class="lead">Use o microfone ou envie uma gravação do seu violão ou guitarra. Em segundos você vê o nome do acorde, as notas e como tocá-lo.</p>
+
+    <ol class="steps" aria-label="Como funciona">
+      <li id="step-1" class="active"><b>1</b>Escolha microfone ou arquivo</li>
+      <li id="step-2"><b>2</b>Toque o acorde</li>
+      <li id="step-3"><b>3</b>Veja o resultado</li>
+    </ol>
+  </header>
+
+  <main>
+    <!-- ENTRADA ------------------------------------------------------>
+    <section class="card" aria-labelledby="t-input">
+      <h2 id="t-input">🎧 Ouvir o acorde</h2>
+
+      <div class="modes" role="group" aria-label="Forma de entrada">
+        <button class="mode" id="mode-mic" aria-pressed="true">
+          <span class="ico">🎙️</span>Microfone<small>tocar ao vivo</small>
+        </button>
+        <button class="mode" id="mode-upload" aria-pressed="false">
+          <span class="ico">📁</span>Arquivo<small>wav, mp3, m4a…</small>
+        </button>
+      </div>
+
+      <div class="panel" id="panel-mic">
+        <div class="rec-area">
+          <button class="rec-btn" id="rec" aria-label="Gravar 3 segundos">
+            <span id="rec-label">Gravar</span>
+          </button>
+          <p class="rec-hint" id="rec-hint">Aperte <b>Gravar</b> e toque o acorde logo em seguida, deixando as cordas soarem por 3 segundos.</p>
+          <canvas class="viz" id="viz" aria-hidden="true"></canvas>
+          <label class="switch">
+            <input type="checkbox" id="live">
+            <span class="track"></span>
+            Ouvir sem parar
+          </label>
+        </div>
+        <audio id="mic-player" controls hidden></audio>
+      </div>
+
+      <div class="panel" id="panel-upload" hidden>
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.webm,.flac" hidden>
+          <span class="ico">🎼</span>
+          <strong>Clique ou arraste um áudio aqui</strong>
+          De preferência um único acorde, com 1 a 4 segundos.
+        </label>
+        <audio id="player" controls hidden></audio>
+        <div class="examples" id="examples" hidden>
+          <p>Não tem gravação? Experimente um exemplo:</p>
+          <div class="chips" id="example-chips"></div>
+        </div>
+      </div>
+
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- RESULTADO ---------------------------------------------------->
+    <section class="card" aria-labelledby="t-result">
+      <h2 id="t-result">🎵 Resultado</h2>
+
+      <div id="result-empty" class="result-empty">
+        <div class="big-note" aria-hidden="true">𝄞</div>
+        <p>O acorde identificado vai aparecer aqui.</p>
+      </div>
+
+      <div id="result" hidden>
+        <div class="chord-stage">
+          <div class="chord-symbol" id="chord-symbol">–</div>
+          <div class="chord-name" id="chord-name"></div>
+          <div class="chord-notes" id="chord-notes"></div>
+          <div class="certainty" id="certainty"></div>
+        </div>
+
+        <div class="visuals">
+          <div class="visual">
+            <h4>Notas no teclado</h4>
+            <div id="piano"></div>
+          </div>
+          <div class="visual">
+            <h4>Como tocar no violão</h4>
+            <div id="diagram"></div>
+          </div>
+        </div>
+
+        <p class="alts" id="alts"></p>
+
+        <details class="more">
+          <summary>🔬 Ver detalhes técnicos</summary>
+          <div class="inner">
+            <div class="two-cols">
+              <div>
+                <h3>Inteligência Artificial</h3>
+                <ul class="bars" id="tm-bars"></ul>
+              </div>
+              <div>
+                <h3>Análise harmônica</h3>
+                <ul class="bars" id="dsp-bars"></ul>
+              </div>
+            </div>
+            <h3>Quanto de cada nota soou</h3>
+            <canvas class="chroma" id="chroma"></canvas>
+            <h3>Imagem analisada pela IA</h3>
+            <div class="spectro-wrap">
+              <canvas class="spectro" id="spectro" width="224" height="224"></canvas>
+              <div class="hint">
+                Este é o <b>espectrograma</b>: o som transformado em imagem.
+                Da esquerda para a direita passa o tempo (2 s); de baixo para cima, as notas do grave ao agudo.
+                Cada acorde forma um desenho diferente, e é esse desenho que o modelo do Teachable Machine reconhece.
+                <div class="row"><button id="spectro-download">Baixar imagem</button></div>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- CONFIGURAÇÃO E TESTES ---------------------------------------->
+    <section class="span-2">
+      <details class="more" id="model-box">
+        <summary>🧠 Modelo de IA (Teachable Machine) <span class="badge" id="model-badge">não carregado</span></summary>
+        <div class="inner">
+          <p class="hint" id="model-state">Sem modelo, o sistema usa só a análise harmônica. Para usar a IA, cole o link do modelo exportado no Teachable Machine ou coloque os arquivos na pasta <code>model/</code>.</p>
+          <div class="row">
+            <input type="text" id="model-url" placeholder="https://teachablemachine.withgoogle.com/models/…/   ou   ./model/">
+            <button id="model-load" class="primary">Carregar modelo</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="more">
+        <summary>📋 Testes e acurácia</summary>
+        <div class="inner">
+          <p class="hint">Para cada áudio de teste (que <b>não</b> foi usado no treino), escreva qual acorde foi realmente tocado e clique em <b>Registrar</b>.
+            A tabela mostra os acertos, os erros e a acurácia.</p>
+          <div class="row">
+            <input type="text" id="expected" list="expected-list" placeholder="Acorde realmente tocado (ex.: C, Am, G7)">
+            <datalist id="expected-list"></datalist>
+            <button id="register" class="primary" disabled>Registrar</button>
+            <button id="export">Exportar CSV</button>
+            <button id="clear" class="danger">Limpar</button>
+          </div>
+          <div class="stats" id="stats" style="margin-top:14px"></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Áudio</th><th>Esperado</th><th>IA (Teachable Machine)</th><th>Análise harmônica</th></tr></thead>
+              <tbody id="log"></tbody>
+            </table>
+          </div>
+          <div id="per-class"></div>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <footer>Fundamentos de Inteligência Artificial · Identificador Inteligente de Acordes</footer>
+
+  <script src="js/features.js"></script>
+  <script src="js/chords.js"></script>
+  <script src="js/audio-io.js"></script>
+  <script src="js/tm-model.js"></script>
+  <script src="js/music-ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

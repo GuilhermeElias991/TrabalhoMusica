@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.claude/settings.local.json
+/Relatorio_Tecnico_Identificador_de_Acordes.pdf

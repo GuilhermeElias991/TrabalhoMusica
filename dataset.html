@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Criar Dataset</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎸</text></svg>">
+</head>
+<body>
+  <header class="hero">
+    <div class="floating-notes" aria-hidden="true">
+      <span style="left:8%;top:34%">♪</span>
+      <span style="right:9%;top:58%;animation-delay:1.4s">♫</span>
+    </div>
+    <div class="topnav">
+      <a class="brand" href="index.html" aria-label="Início">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 4C18 4 6 10 6 22c0 16 16 34 26 38 10-4 26-22 26-38C58 10 46 4 32 4z" fill="var(--accent)"/>
+          <path d="M36 16v20.5a6 6 0 1 1-3-5.2V20l10-2.5v-4L36 16z" fill="#fff"/>
+        </svg>
+        Qual Acorde?
+      </a>
+      <nav aria-label="Páginas">
+        <a href="index.html">Identificar</a>
+        <a href="dataset.html" aria-current="page">Criar dataset</a>
+      </nav>
+    </div>
+    <h1>Ensine a IA a <em>ouvir</em>.</h1>
+    <p class="lead">Transforme gravações de acordes em imagens organizadas por acorde, prontas para treinar o modelo no Teachable Machine.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Adicionar áudios</h2>
+
+      <h3>Opção A — pasta organizada por classe</h3>
+      <p class="hint">Selecione uma pasta com uma subpasta por acorde, ex.: <code>acordes/C/*.wav</code>, <code>acordes/Am/*.wav</code>…
+        O nome da subpasta vira o nome da classe.</p>
+      <div class="row"><input type="file" id="folder" webkitdirectory directory multiple></div>
+
+      <h3>Opção B — arquivos de uma classe</h3>
+      <div class="row">
+        <input type="text" id="cls" placeholder="Classe (ex.: Am)">
+        <input type="file" id="files" accept="audio/*" multiple>
+      </div>
+
+      <h3>Opção C — gravar pelo microfone</h3>
+      <div class="row">
+        <input type="text" id="mic-cls" placeholder="Classe (ex.: G)">
+        <button id="mic-rec" class="primary">⏺ Gravar 3 s</button>
+      </div>
+      <div class="meter"><div id="level"></div></div>
+      <p class="hint">As gravações também vão para o ZIP (pasta <code>audios/</code>), para você guardar o dataset original.</p>
+
+      <h3>Opções</h3>
+      <div class="row">
+        <label class="small" for="variants">Imagens por áudio (aumento de dados)</label>
+        <input type="number" id="variants" min="1" max="10" value="3" style="width:80px">
+      </div>
+      <div class="row">
+        <label class="small" for="test-pct">Reservar para teste (% dos áudios de cada classe)</label>
+        <input type="number" id="test-pct" min="0" max="50" value="25" style="width:80px">
+      </div>
+      <p class="hint">O aumento de dados gera imagens com pequenos deslocamentos no tempo e um pouco de ruído.
+        A separação de teste é feita <b>por áudio</b> (nunca a mesma gravação em treino e teste), e o teste recebe só a imagem original.</p>
+
+      <div class="status" id="status"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. Dataset gerado</h2>
+      <div class="stats" id="stats"></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Classe</th><th>Áudios</th><th>Imagens (treino)</th><th>Áudios de teste</th><th>Situação</th></tr></thead>
+        <tbody id="classes"><tr><td colspan="5" class="empty">Nenhum áudio adicionado.</td></tr></tbody>
+      </table></div>
+      <div class="row">
+        <button id="zip" class="primary" disabled>Baixar ZIP</button>
+        <button id="reset" class="danger">Limpar</button>
+      </div>
+      <p class="hint">Requisitos do trabalho: mínimo de 3 classes, 50 imagens de treino e 15 exemplos de teste por classe.</p>
+      <div class="thumbs" id="thumbs"></div>
+    </section>
+  </main>
+
+  <canvas id="work" width="224" height="224" hidden></canvas>
+  <script src="js/features.js"></script>
+  <script src="js/chords.js"></script>
+  <script src="js/audio-io.js"></script>
+  <script src="js/dataset.js"></script>
+</body>
+</html>

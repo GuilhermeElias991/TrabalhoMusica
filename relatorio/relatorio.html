@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Relatório Técnico — Identificador Inteligente de Acordes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  @page { size: A4; margin: 22mm 20mm 20mm 20mm;
+    @bottom-right { content: counter(page); font: 9pt Inter, sans-serif; color: #7a6a58; }
+    @bottom-left { content: "Identificador Inteligente de Acordes — Relatório Técnico"; font: 8pt Inter, sans-serif; color: #7a6a58; }
+  }
+  @page :first { margin: 0; @bottom-right { content: none; } @bottom-left { content: none; } }
+
+  :root { --ink: #2a2118; --muted: #6b5c4b; --accent: #c2410c; --paper: #f7f1e6; --line: #e3d5bd; --soft: #fbf6ee; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; color: var(--ink); font: 10.5pt/1.55 Inter, "Segoe UI", sans-serif; }
+  h1, h2, h3 { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; color: var(--ink); }
+  h2 { font-size: 19pt; margin: 0 0 8pt; padding-top: 2pt; border-bottom: 1.5pt solid var(--accent); padding-bottom: 4pt; break-after: avoid; }
+  h2 .n { color: var(--accent); margin-right: 6pt; }
+  h3 { font-size: 13pt; margin: 14pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 7pt; text-align: justify; hyphens: auto; }
+  ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+  li { margin-bottom: 2pt; }
+  section { break-before: page; }
+  section.cont { break-before: auto; margin-top: 18pt; }
+  code { font: 9pt Consolas, monospace; background: var(--soft); padding: 0 3pt; border-radius: 3pt; }
+
+  /* campos a preencher */
+  .pre { background: #fff3a8; border-bottom: 1px dashed #b45309; padding: 0 3pt; color: #6b3d00; font-style: italic; }
+  .aviso { border: 1pt solid #e9c46a; background: #fffbea; border-radius: 6pt; padding: 8pt 10pt; font-size: 9.5pt; margin: 0 0 12pt; break-inside: avoid; }
+
+  /* capa */
+  .capa { height: 297mm; background: var(--paper); position: relative; overflow: hidden; padding: 34mm 24mm 24mm; display: flex; flex-direction: column; }
+  .capa > * { position: relative; }
+  .capa .pauta { position: absolute; left: 0; right: 0; top: 112mm; }
+  .capa .pauta i { display: block; height: 0; border-top: 1pt solid #e2d6c3; margin-bottom: 9mm; }
+  .capa .inst { font-size: 10pt; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .capa h1 { font-size: 44pt; line-height: 1.02; margin: 26mm 0 6mm; }
+  .capa h1 em { color: var(--accent); }
+  .capa .sub { font-size: 13pt; color: var(--muted); max-width: 135mm; }
+  .capa .clave { position: absolute; right: 18mm; top: 92mm; font-size: 150pt; color: var(--accent); opacity: .16; font-family: serif; }
+  .capa .meta { margin-top: auto; font-size: 10.5pt; border-top: 1pt solid var(--line); padding-top: 8mm; display: grid; grid-template-columns: 38mm 1fr; row-gap: 3pt; }
+  .capa .meta b { color: var(--muted); font-weight: 600; }
+
+  /* tabelas e figuras */
+  table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 4pt 0 10pt; break-inside: avoid; }
+  th, td { border-bottom: .8pt solid var(--line); padding: 4pt 6pt; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; color: var(--muted); }
+  td.c, th.c { text-align: center; }
+  figure { margin: 8pt 0 12pt; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; border: .8pt solid var(--line); border-radius: 4pt; }
+  figcaption { font-size: 8.8pt; color: var(--muted); margin-top: 4pt; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8pt; }
+  .grid3 figure { margin: 0; }
+  .grid3 img { width: 100%; border: 0; border-radius: 3pt; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; align-items: start; }
+
+  .pipeline { display: flex; align-items: stretch; gap: 0; margin: 8pt 0 12pt; break-inside: avoid; }
+  .pipeline div { flex: 1; background: var(--soft); border: .8pt solid var(--line); border-radius: 6pt; padding: 6pt; font-size: 8.8pt; text-align: center; }
+  .pipeline div b { display: block; color: var(--accent); font-size: 9.5pt; margin-bottom: 2pt; }
+  .pipeline span { align-self: center; padding: 0 3pt; color: var(--accent); font-weight: 700; }
+  .qa { margin-bottom: 9pt; break-inside: avoid; }
+  .qa .q { font-weight: 700; margin-bottom: 2pt; }
+  .toc { font-size: 11pt; }
+  .toc li { margin: 3pt 0; }
+</style>
+</head>
+<body>
+
+<!-- ===================================================== CAPA -->
+<div class="capa">
+  <div class="pauta" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="inst">Fundamentos de Inteligência Artificial · Trabalho Final</div>
+  <div class="clave">𝄞</div>
+  <h1>Identificador<br>Inteligente de<br><em>Acordes Musicais</em></h1>
+  <div class="sub">Relatório técnico: reconhecimento de acordes de violão e guitarra a partir do áudio, com um modelo de visão computacional treinado no Google Teachable Machine sobre espectrogramas.</div>
+  <div class="meta">
+    <b>Integrantes</b><span class="pre">Nome completo 1 — RA · Nome completo 2 — RA · Nome completo 3 — RA</span>
+    <b>Professor(a)</b><span class="pre">Nome do(a) professor(a)</span>
+    <b>Instituição</b><span class="pre">Instituição / curso / turma</span>
+    <b>Data</b><span>Novembro de 2026</span>
+  </div>
+</div>
+
+<!-- ===================================================== SUMÁRIO -->
+<section style="break-before: page">
+  <h2>Sumário</h2>
+  <div class="aviso"><b>Antes de entregar:</b> os trechos <span class="pre">destacados em amarelo</span> dependem de dados que só o grupo tem: integrantes, quantidade real de áudios, configuração de treino e resultados dos testes com gravações inéditas. Preencha-os em <code>relatorio/relatorio.html</code> e gere o PDF de novo (veja o README). Os números de teste já presentes no texto vêm da validação com acordes <b>sintéticos</b>, identificados como tal.</div>
+  <ol class="toc">
+    <li>Identificação do projeto</li>
+    <li>Objetivo e justificativa</li>
+    <li>Visão geral da solução</li>
+    <li>Dataset e classes</li>
+    <li>Processo de treinamento</li>
+    <li>Testes, validação e acurácia</li>
+    <li>Evidências visuais do funcionamento</li>
+    <li>Análise crítica e limitações</li>
+    <li>Referências</li>
+  </ol>
+</section>
+
+<!-- ===================================================== 1 -->
+<section>
+  <h2><span class="n">1</span>Identificação do projeto</h2>
+  <table>
+    <tr><th style="width:34%">Nome do projeto</th><td>Identificador Inteligente de Acordes Musicais</td></tr>
+    <tr><th>Problema</th><td>Iniciantes têm dificuldade para reconhecer de ouvido qual acorde está sendo tocado.</td></tr>
+    <tr><th>Objetivo do modelo</th><td>Receber a gravação de um acorde de violão ou guitarra (upload ou microfone) e indicar qual acorde foi tocado.</td></tr>
+    <tr><th>Tipo de modelo</th><td>Classificação de imagens (Google Teachable Machine, projeto de imagem padrão) aplicada a espectrogramas do áudio.</td></tr>
+    <tr><th>Classes</th><td><span class="pre">C (Dó maior), G (Sol maior), D (Ré maior), Am (Lá menor), Em (Mi menor)</span>; mínimo de 3 classes, conforme o enunciado.</td></tr>
+    <tr><th>Integrantes</th><td><span class="pre">Nome — RA — papel no projeto (para cada integrante)</span></td></tr>
+  </table>
+  <p>Na apresentação inicial o tema propunha reconhecer as <b>sete notas naturais</b> (Dó, Ré, Mi, Fá, Sol, Lá, Si).
+  Durante o desenvolvimento o escopo passou a ser o reconhecimento de <b>acordes</b>, que é um problema mais próximo do uso real:
+  o estudante quer saber qual acorde está tocando ou ouvindo em uma música. O pipeline continua o mesmo (entrada, processamento e saída);
+  só as classes mudaram.</p>
+
+  <section class="cont">
+  <h2><span class="n">2</span>Objetivo e justificativa</h2>
+  <p><b>Objetivo.</b> Construir uma aplicação de Inteligência Artificial que escute o som de um acorde e mostre, de forma
+  direta, o nome do acorde, suas notas e como tocá-lo, usando um modelo treinado no Teachable Machine.</p>
+  <p><b>Justificativa.</b> A percepção auditiva leva anos para ser desenvolvida e é uma das maiores barreiras para quem começa
+  a estudar um instrumento. Uma ferramenta que transforma o som em uma resposta visual imediata ajuda a tirar músicas de ouvido,
+  a conferir se o acorde está saindo certo e a acelerar o treino diário.</p>
+  <p><b>Por que imagens, se o problema é de áudio?</b> O enunciado exige um modelo de <b>visão computacional</b> no Teachable Machine.
+  Para cumprir esse requisito, cada gravação é convertida em um <b>espectrograma</b>, uma imagem que mostra a energia de cada
+  frequência ao longo do tempo. Cada acorde produz um padrão próprio de faixas horizontais (as notas e seus harmônicos), e
+  classificar essas imagens é uma tarefa de visão computacional. Representar áudio como imagem para usar redes convolucionais é
+  uma prática comum na área.</p>
+  </section>
+</section>
+
+<!-- ===================================================== 3 -->
+<section>
+  <h2><span class="n">3</span>Visão geral da solução</h2>
+  <div class="pipeline">
+    <div><b>1. Entrada</b>Upload (wav, mp3, m4a…) ou microfone (gravação de 3 s ou modo contínuo)</div><span>→</span>
+    <div><b>2. Ataque</b>Localiza o instante em que o acorde é tocado (envelope de energia)</div><span>→</span>
+    <div><b>3. Espectrograma</b>Imagem 224×224: 2 s × frequências de C2 a C7</div><span>→</span>
+    <div><b>4. Modelo</b>Classificador de imagens exportado do Teachable Machine</div><span>→</span>
+    <div><b>5. Saída</b>Acorde, notas, certeza, teclado e diagrama no violão</div>
+  </div>
+  <p>O sistema é uma aplicação web que roda inteira no navegador (HTML, CSS e JavaScript, sem servidor de processamento).
+  Ele tem duas páginas:</p>
+  <ul>
+    <li><b>Identificar</b>: entrada por microfone ou arquivo, resultado e registro dos testes, com cálculo automático da acurácia.</li>
+    <li><b>Criar dataset</b>: converte gravações em espectrogramas organizados por classe, separa os conjuntos de treino e de teste e
+    exporta tudo em um ZIP pronto para importar no Teachable Machine.</li>
+  </ul>
+  <p>Junto com o modelo de IA, o sistema calcula uma <b>análise harmônica de referência</b>. Ela mede quanto de cada uma
+  das 12 notas aparece no som (o <i>cromagrama</i>) e compara o resultado com os moldes de 96 acordes. Essa análise segue a técnica clássica de
+  <i>Pitch Class Profile</i> (Fujishima, 1999) e não usa aprendizado de máquina. Ela tem três funções: (a) dar uma resposta mesmo antes
+  de existir um modelo treinado; (b) servir de <b>linha de base</b> para comparar com a IA; e (c) ajudar a explicar os erros, porque mostra
+  quais notas realmente soaram.</p>
+
+  <h3>Parâmetros da imagem (espectrograma)</h3>
+  <table>
+    <tr><th>Parâmetro</th><th>Valor</th><th>Motivo</th></tr>
+    <tr><td>Tamanho</td><td>224 × 224 px</td><td>Resolução de entrada do Teachable Machine (MobileNet)</td></tr>
+    <tr><td>Janela de tempo</td><td>2 s a partir do ataque</td><td>Pega o ataque e a sustentação, que caracterizam o acorde</td></tr>
+    <tr><td>Faixa de frequência</td><td>65,4 Hz (C2) a 2093 Hz (C7), escala logarítmica</td><td>Cobre o violão; cada semitom ocupa a mesma altura na imagem</td></tr>
+    <tr><td>FFT</td><td>8192 pontos, janela de Hann</td><td>Resolução suficiente para separar semitons nos graves</td></tr>
+    <tr><td>Intensidade</td><td>escala em dB, faixa dinâmica de 70 dB, mapa de cores fixo</td><td>Deixa a imagem independente do volume da gravação</td></tr>
+  </table>
+  <p>Esses parâmetros ficam <b>fixos</b>. Treinamento e uso precisam gerar a imagem exatamente do mesmo jeito.</p>
+</section>
+
+<!-- ===================================================== 4 -->
+<section>
+  <h2><span class="n">4</span>Dataset e classes</h2>
+  <h3>Origem dos dados</h3>
+  <p><span class="pre">Descrever a origem: gravações feitas pelo próprio grupo (instrumentos, ambientes, microfones/celulares usados) e/ou
+  dataset público (nome, autor, link e licença; por exemplo, uma base de acordes de violão do Kaggle).</span></p>
+  <p>Para dar <b>variedade</b> ao dataset, as gravações devem variar o instrumento (violão de nylon, aço, guitarra), a força e o tipo de batida
+  (para baixo, para cima, dedilhado), a posição do microfone, o ambiente e o ruído de fundo.</p>
+
+  <h3>Construção</h3>
+  <ol>
+    <li>Gravações organizadas em uma pasta por acorde (por exemplo, <code>acordes/C/*.wav</code>).</li>
+    <li>Na página <b>Criar dataset</b>, cada áudio vira um espectrograma. Para aumentar o conjunto de treino, cada gravação gera
+    <span class="pre">3</span> imagens: a original e variações com pequeno deslocamento no tempo (±60 ms) e ruído leve.</li>
+    <li>A separação entre treino e teste é feita <b>por gravação</b>, antes da geração das variações. Assim nenhuma gravação (nem variação dela)
+    usada no teste aparece no treino, como pede o enunciado. O teste recebe só a imagem original.</li>
+  </ol>
+
+  <h3>Quantidade de dados</h3>
+  <table>
+    <tr><th>Classe</th><th class="c">Gravações de treino</th><th class="c">Imagens de treino</th><th class="c">Gravações de teste (inéditas)</th></tr>
+    <tr><td>C — Dó maior</td><td class="c"><span class="pre">__</span></td><td class="c"><span class="pre">≥ 50</span></td><td class="c"><span class="pre">≥ 15</span></td></tr>
+    <tr><td>G — Sol maior</td><td class="c"><span class="pre">__</span></td><td class="c"><span class="pre">≥ 50</span></td><td class="c"><span class="pre">≥ 15</span></td></tr>
+    <tr><td>D — Ré maior</td><td class="c"><span class="pre">__</span></td><td class="c"><span class="pre">≥ 50</span></td><td class="c"><span class="pre">≥ 15</span></td></tr>
+    <tr><td>Am — Lá menor</td><td class="c"><span class="pre">__</span></td><td class="c"><span class="pre">≥ 50</span></td><td class="c"><span class="pre">≥ 15</span></td></tr>
+    <tr><td>Em — Mi menor</td><td class="c"><span class="pre">__</span></td><td class="c"><span class="pre">≥ 50</span></td><td class="c"><span class="pre">≥ 15</span></td></tr>
+    <tr><th>Total</th><th class="c"><span class="pre">__</span></th><th class="c"><span class="pre">__</span></th><th class="c"><span class="pre">__</span></th></tr>
+  </table>
+  <p>Requisitos do enunciado: no mínimo 3 classes, 50 imagens de treino por classe e 15 exemplos inéditos de teste por classe.
+  A página <i>Criar dataset</i> mostra se cada classe já atingiu esses números. A listagem completa de arquivos e conjuntos é salva
+  em <code>dataset.csv</code>, dentro do ZIP exportado.</p>
+
+  <figure>
+    <img src="img/dataset.png" style="width:82%">
+    <figcaption>Figura 1 — Página "Criar dataset": entrada por pasta, arquivos ou microfone; aumento de dados e separação treino/teste.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================================================== 5 -->
+<section>
+  <h2><span class="n">5</span>Processo de treinamento</h2>
+  <ol>
+    <li>No Teachable Machine: <b>Novo projeto → Projeto de imagem → Modelo de imagem padrão</b>.</li>
+    <li>Uma classe por acorde, com o nome igual ao do acorde (por exemplo, <code>C</code>, <code>Am</code>). Assim o sistema reconhece o nome e mostra as notas e o diagrama.</li>
+    <li><b>Upload</b> das imagens da pasta <code>treino/&lt;classe&gt;/</code> do ZIP em cada classe.</li>
+    <li>Treinamento (o Teachable Machine faz <i>transfer learning</i> sobre uma rede MobileNet pré-treinada; só as camadas finais aprendem os acordes).</li>
+    <li>Verificação rápida na própria prévia do Teachable Machine, com imagens da pasta <code>teste/</code>.</li>
+    <li>Exportação: <b>Exportar modelo → Tensorflow.js</b>. O link publicado é colado no campo "Modelo de IA" do sistema, ou os arquivos
+    <code>model.json</code>, <code>metadata.json</code> e <code>weights.bin</code> vão para a pasta <code>model/</code>.</li>
+  </ol>
+  <h3>Configuração utilizada</h3>
+  <table>
+    <tr><th>Hiperparâmetro</th><th>Padrão do Teachable Machine</th><th>Usado pelo grupo</th></tr>
+    <tr><td>Épocas</td><td>50</td><td><span class="pre">__</span></td></tr>
+    <tr><td>Tamanho do lote (batch)</td><td>16</td><td><span class="pre">__</span></td></tr>
+    <tr><td>Taxa de aprendizado</td><td>0,001</td><td><span class="pre">__</span></td></tr>
+  </table>
+  <p><span class="pre">Relatar as rodadas de treino: o que foi observado na prévia (curvas de acurácia/perda em "Avançado → Detalhes"),
+  quais ajustes foram feitos no dataset (classes com poucos exemplos, gravações ruins removidas, novas gravações) e se houve novo treinamento.</span></p>
+</section>
+
+<!-- ===================================================== 6 -->
+<section>
+  <h2><span class="n">6</span>Testes, validação e acurácia</h2>
+  <h3>Metodologia</h3>
+  <p>Os testes usam gravações que <b>não participaram do treinamento</b> (pasta <code>teste/</code> ou gravações novas). Na seção
+  <b>"Testes e acurácia"</b> da página principal, cada áudio é analisado, o acorde realmente tocado é informado e o resultado é registrado.
+  O sistema compara a resposta da IA e a da análise harmônica com o valor esperado (tratando nomes equivalentes, como Bb = A# e
+  "lá menor" = Am), calcula a <b>acurácia geral e por classe</b> e exporta tudo em CSV.</p>
+  <p style="text-align:center"><b>Acurácia = acertos ÷ total de testes</b></p>
+
+  <h3>Resultados do modelo (Teachable Machine) com gravações inéditas</h3>
+  <table>
+    <tr><th>Classe</th><th class="c">Testes</th><th class="c">Acertos IA</th><th class="c">Acurácia IA</th><th class="c">Acurácia análise harmônica</th></tr>
+    <tr><td>C</td><td class="c"><span class="pre">15</span></td><td class="c"><span class="pre">__</span></td><td class="c"><span class="pre">__%</span></td><td class="c"><span class="pre">__%</span></td></tr>
+    <tr><td>G</td><td class="c"><span class="pre">15</span></td><td class="c"><span class="pre">__</span></td><td class="c"><span class="pre">__%</span></td><td class="c"><span class="pre">__%</span></td></tr>
+    <tr><td>D</td><td class="c"><span class="pre">15</span></td><td class="c"><span class="pre">__</span></td><td class="c"><span class="pre">__%</span></td><td class="c"><span class="pre">__%</span></td></tr>
+    <tr><td>Am</td><td class="c"><span class="pre">15</span></td><td class="c"><span class="pre">__</span></td><td class="c"><span class="pre">__%</span></td><td class="c"><span class="pre">__%</span></td></tr>
+    <tr><td>Em</td><td class="c"><span class="pre">15</span></td><td class="c"><span class="pre">__</span></td><td class="c"><span class="pre">__%</span></td><td class="c"><span class="pre">__%</span></td></tr>
+    <tr><th>Geral</th><th class="c"><span class="pre">75</span></th><th class="c"><span class="pre">__</span></th><th class="c"><span class="pre">__%</span></th><th class="c"><span class="pre">__%</span></th></tr>
+  </table>
+
+  <h3>Matriz de confusão (IA)</h3>
+  <table>
+    <tr><th>Esperado ↓ / Previsto →</th><th class="c">C</th><th class="c">G</th><th class="c">D</th><th class="c">Am</th><th class="c">Em</th></tr>
+    <tr><th>C</th><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td></tr>
+    <tr><th>G</th><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td></tr>
+    <tr><th>D</th><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td></tr>
+    <tr><th>Am</th><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td></tr>
+    <tr><th>Em</th><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td><td class="c"><span class="pre">_</span></td></tr>
+  </table>
+
+  <h3>Validação do sistema com acordes sintéticos</h3>
+  <p>Antes dos testes com gravações reais, o pipeline de áudio e a análise harmônica foram verificados com acordes <b>sintéticos</b>,
+  gerados por síntese aditiva que imita uma corda pinçada (harmônicos com decaimento, leve inarmonicidade e ruído). O teste automatizado
+  (<code>node tests/test-dsp.js</code>) obteve:</p>
+  <table>
+    <tr><th>Conjunto</th><th class="c">Casos</th><th class="c">Acertos</th><th class="c">Acurácia</th></tr>
+    <tr><td>24 tríades (12 maiores + 12 menores) e 8 tétrades (7 e m7)</td><td class="c">32</td><td class="c">32</td><td class="c">100%</td></tr>
+    <tr><td>Exemplos com formação de violão em <code>samples/</code> (C, G, D, A, E, Am, Em, Dm, F, G7)</td><td class="c">10</td><td class="c">10</td><td class="c">100%</td></tr>
+  </table>
+  <p>Esse resultado mostra que a extração de características e a lógica de comparação estão corretas, mas <b>não mede o desempenho
+  em situações reais</b>. Sons sintéticos não têm ruído de ambiente, desafinação, cordas abafadas nem variação de timbre.
+  O primeiro ajuste veio desse teste: 3 acordes menores com sétima (Cm7, Dm7 e Am7) eram confundidos com a tríade menor até a penalidade dos acordes de 4 notas ser calibrada.</p>
+</section>
+
+<!-- ===================================================== 7 -->
+<section>
+  <h2><span class="n">7</span>Evidências visuais do funcionamento</h2>
+  <figure>
+    <img src="img/tela-inicial.png" style="width:88%">
+    <figcaption>Figura 2 — Tela inicial: escolha entre microfone e arquivo, botão de gravação e os três passos de uso.</figcaption>
+  </figure>
+  <figure>
+    <img src="img/resultado.png" style="width:88%">
+    <figcaption>Figura 3 — Resultado para um acorde de Sol maior (G): nome, notas, nível de certeza, teclado e diagrama no violão.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="duo">
+    <figure style="margin-top:0">
+      <img src="img/detalhes.png" style="width:100%">
+      <figcaption>Figura 4 — Detalhes técnicos para Lá menor (Am): probabilidades, cromagrama (notas A, C e E em destaque) e espectrograma enviado à IA.</figcaption>
+    </figure>
+    <div>
+      <h3 style="margin-top:0">Espectrogramas por acorde</h3>
+      <p>Cada acorde gera um "desenho" diferente de faixas horizontais. O modelo de visão computacional aprende a distinguir esses padrões.
+      Repare que C e Am, ou G e Em, compartilham faixas, porque têm duas notas em comum.</p>
+      <div class="grid3">
+        <figure><img src="img/espectro-C.png"><figcaption>C</figcaption></figure>
+        <figure><img src="img/espectro-Am.png"><figcaption>Am</figcaption></figure>
+        <figure><img src="img/espectro-G.png"><figcaption>G</figcaption></figure>
+        <figure><img src="img/espectro-Em.png"><figcaption>Em</figcaption></figure>
+        <figure><img src="img/espectro-D.png"><figcaption>D</figcaption></figure>
+        <figure><img src="img/espectro-G7.png"><figcaption>G7</figcaption></figure>
+      </div>
+      <p style="font-size:8.8pt;color:var(--muted);margin-top:6pt">Figura 5 — Espectrogramas (2 s; C2 a C7) gerados a partir dos exemplos sintéticos, com os mesmos parâmetros do sistema.</p>
+      <p><span class="pre">Incluir aqui capturas com gravações reais do grupo: o modelo carregado (coluna "Inteligência Artificial"), um teste com áudio inédito e a tabela de acurácia preenchida.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== 8 -->
+<section>
+  <h2><span class="n">8</span>Análise crítica e limitações</h2>
+
+  <div class="qa"><div class="q">1. O modelo conseguiu classificar corretamente as imagens?</div>
+  <p><span class="pre">Responder com base na tabela da seção 6: quais classes foram bem reconhecidas e quais não.</span></p></div>
+
+  <div class="qa"><div class="q">2. Qual foi a acurácia obtida nos testes?</div>
+  <p><span class="pre">Acurácia geral da IA: __% (__ de __ testes). Acurácia da análise harmônica nos mesmos testes: __%.</span></p></div>
+
+  <div class="qa"><div class="q">3. Quais situações provocaram erros?</div>
+  <p>Pela forma como o sistema funciona, os casos com maior risco de erro (a confirmar com a matriz de confusão) são:</p>
+  <ul>
+    <li><b>Acordes com notas em comum.</b> C (C-E-G) e Am (A-C-E) têm duas notas iguais, assim como G (G-B-D) e Em (E-G-B).
+    Os espectrogramas ficam parecidos (Figura 5), e a diferença pode estar em uma única faixa.</li>
+    <li><b>Acorde com e sem sétima</b> (G × G7): a sétima costuma soar fraca e pode passar despercebida.</li>
+    <li><b>Ruído e outras fontes sonoras</b> (voz, ventilador, outro instrumento) acrescentam faixas que não pertencem ao acorde.</li>
+    <li><b>Instrumento desafinado</b>: as faixas se deslocam e passam a ocupar posições de outras notas.</li>
+    <li><b>Ataque mal detectado</b>: se a gravação começa com barulho ou o acorde é tocado depois de 2 s, a imagem não mostra o acorde.</li>
+  </ul>
+  <p><span class="pre">Confirmar ou corrigir esta lista com os erros que de fato apareceram.</span></p></div>
+
+  <div class="qa"><div class="q">4. O modelo teve dificuldade com exemplos diferentes dos de treinamento?</div>
+  <p><span class="pre">Relatar, por exemplo, testes com outro violão, guitarra elétrica, outro microfone ou celular, outra pessoa tocando e outro ambiente.</span>
+  É esperado que a IA perca desempenho com timbres ou condições que não estavam no treino. Ela aprende padrões visuais do dataset e não teoria musical.
+  A análise harmônica, que compara notas e não depende de treino, costuma ser menos sensível ao timbre e serve de contraponto nessa discussão.</p></div>
+
+  <div class="qa"><div class="q">5. Como a qualidade e a diversidade do dataset influenciaram os resultados?</div>
+  <p>O Teachable Machine usa <i>transfer learning</i> a partir de uma rede treinada com fotografias. Espectrogramas são muito diferentes de fotos,
+  então o modelo depende bastante da quantidade e da variedade dos exemplos. Gravações de um único violão, sempre com a mesma batida e no mesmo
+  ambiente, tendem a gerar um modelo que "decora" esse cenário. O aumento de dados (deslocamento e ruído) ajuda pouco nesse ponto, porque não cria
+  timbres novos. <span class="pre">Complementar com o que o grupo observou ao comparar treinos com datasets diferentes.</span></p></div>
+
+  <div class="qa"><div class="q">6. O que poderia ser melhorado?</div>
+  <ul>
+    <li>Gravar mais exemplos, com mais pessoas, instrumentos e microfones, e incluir uma classe "silêncio/ruído" para rejeitar entradas sem acorde.</li>
+    <li>Usar o projeto de <b>áudio</b> do Teachable Machine ou uma rede treinada diretamente com espectrogramas, em vez de transferir de fotos.</li>
+    <li>Usar como imagem o cromagrama, que já agrupa as oitavas, em vez do espectrograma completo.</li>
+    <li>Combinar a IA com a análise harmônica (por exemplo, usar a segunda quando a certeza da IA for baixa).</li>
+    <li>Aumentar o número de acordes (com sétima, pestana, inversões) e reconhecer sequências de acordes em músicas inteiras.</li>
+  </ul></div>
+
+  <h3>Limitações identificadas</h3>
+  <ol>
+    <li>Reconhece <b>um acorde por vez</b>, em uma janela de 2 s. Não acompanha trocas rápidas de acorde dentro de uma música.</li>
+    <li>O modelo só conhece as classes treinadas. Diante de um acorde fora delas, ele escolhe a mais parecida, em vez de responder "não sei".</li>
+    <li>É sensível a ruído, desafinação e timbres muito diferentes do treino.</li>
+    <li>As figuras e a validação automática usam acordes sintéticos, que são mais "limpos" que gravações reais.</li>
+  </ol>
+</section>
+
+<!-- ===================================================== 9 -->
+<section>
+  <h2><span class="n">9</span>Referências</h2>
+  <ol>
+    <li>GOOGLE. <i>Teachable Machine</i>. Disponível em: https://teachablemachine.withgoogle.com/.</li>
+    <li>TENSORFLOW. <i>TensorFlow.js</i> e biblioteca <code>@teachablemachine/image</code>. Disponível em: https://www.tensorflow.org/js e https://github.com/googlecreativelab/teachablemachine-community.</li>
+    <li>HOWARD, A. G. et al. <i>MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications</i>. arXiv:1704.04861, 2017.</li>
+    <li>FUJISHIMA, T. Realtime Chord Recognition of Musical Sound: a System Using Common Lisp Music. In: <i>International Computer Music Conference (ICMC)</i>, 1999.</li>
+    <li>MÜLLER, M. <i>Fundamentals of Music Processing: Audio, Analysis, Algorithms, Applications</i>. Springer, 2015.</li>
+    <li>MDN Web Docs. <i>Web Audio API</i> e <i>MediaDevices.getUserMedia()</i>. Disponível em: https://developer.mozilla.org/.</li>
+    <li><span class="pre">Dataset(s) utilizados: autor, título, plataforma (ex.: Kaggle), link, licença e data de acesso.</span></li>
+  </ol>
+  <h3>Código-fonte</h3>
+  <p>Aplicação web em JavaScript, sem dependências de instalação: <code>index.html</code> (identificação), <code>dataset.html</code> (geração do dataset),
+  <code>js/features.js</code> (FFT, detecção de ataque, cromagrama e espectrograma), <code>js/chords.js</code> (análise harmônica),
+  <code>js/tm-model.js</code> (modelo do Teachable Machine). Execução: <code>node server.js</code> e acesso a <code>http://localhost:5173</code>.
+  <span class="pre">Link do repositório, se houver.</span></p>
+</section>
+
+</body>
+</html>
