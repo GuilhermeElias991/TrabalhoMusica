@@ -88,7 +88,10 @@ js/audio-io.js             upload, microfone, WAV, desenho da imagem
 js/tm-model.js             carregamento e previsão do modelo do Teachable Machine
 js/app.js, js/dataset.js   lógica das páginas
 server.js                  servidor local
-model/                     (opcional) modelo exportado do Teachable Machine
+model/                     modelo atual (2º treino, gravações reais): C, D, Em, F, G, A
+model-v1-sintetico/        modelo do 1º treino (dataset sintético): C, G, D, Am, Em
+AudiosTeste/               gravações reais do grupo (.m4a) e versões em WAV (wav/)
+tests/gerar-dataset-real.js  dataset do 2º treino (variações das gravações + sintéticos) → node tests/gerar-dataset-real.js
 tests/test-dsp.js          teste automático com acordes sintéticos   →  node tests/test-dsp.js
 tests/make-samples.js      gera WAVs sintéticos em samples/ para demo →  node tests/make-samples.js
 ```

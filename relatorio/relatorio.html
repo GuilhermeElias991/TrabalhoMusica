@@ -94,8 +94,8 @@
 <section style="break-before: page">
   <h2>Sumário</h2>
   <div class="aviso"><b>Antes de entregar:</b> preencha os campos <span class="pre">destacados em amarelo</span> (integrantes, professor, instituição, link do repositório).
-  Os resultados deste relatório vêm de um <b>dataset sintético</b>, gerado por computador. Ele demonstra todo o processo de ponta a ponta. Se o grupo treinar
-  de novo com gravações reais, atualize as seções 4, 5 e 7 com os novos números.</div>
+  O projeto teve <b>dois treinamentos</b>. O 1º (seções 4 a 7) usou um dataset sintético e validou o processo de ponta a ponta. O 2º (seção 8) usou
+  <b>gravações reais do grupo</b>, e o modelo dele é o que está instalado no sistema.</div>
   <ol class="toc">
     <li>Identificação do projeto</li>
     <li>Objetivo e justificativa</li>
@@ -104,6 +104,7 @@
     <li>Treinamento da IA no Teachable Machine</li>
     <li>Implementação da IA no sistema</li>
     <li>Testes, validação e acurácia</li>
+    <li>2º treinamento: gravações reais do grupo</li>
     <li>Evidências visuais do funcionamento</li>
     <li>Análise crítica e limitações</li>
     <li>Referências</li>
@@ -118,7 +119,8 @@
     <tr><th>Problema</th><td>Iniciantes têm dificuldade para reconhecer de ouvido qual acorde está sendo tocado.</td></tr>
     <tr><th>Objetivo do modelo</th><td>Receber a gravação de um acorde de violão ou guitarra (upload ou microfone) e indicar qual acorde foi tocado.</td></tr>
     <tr><th>Tipo de modelo</th><td>Classificação de imagens (Google Teachable Machine, Modelo de imagem padrão) aplicada a espectrogramas do áudio.</td></tr>
-    <tr><th>Classes</th><td><b>C</b> (Dó maior), <b>G</b> (Sol maior), <b>D</b> (Ré maior), <b>Am</b> (Lá menor) e <b>Em</b> (Mi menor): 5 classes.</td></tr>
+    <tr><th>Classes</th><td><b>Modelo atual (2º treino, gravações reais):</b> C (Dó maior), D (Ré maior), Em (Mi menor), F (Fá maior), G (Sol maior) e A (Lá maior), 6 classes.<br>
+    <b>1º treino (sintético):</b> C, G, D, Am e Em, 5 classes.</td></tr>
     <tr><th>Integrantes</th><td><span class="pre">Nome — RA — papel no projeto (para cada integrante)</span></td></tr>
     <tr><th>Código-fonte</th><td>https://github.com/GuilhermeElias991/TrabalhoMusica</td></tr>
   </table>
@@ -372,20 +374,102 @@ async function predict(canvas) {
 
 <!-- ===================================================== 8 -->
 <section>
-  <h2><span class="n">8</span>Evidências visuais do funcionamento</h2>
+  <h2><span class="n">8</span>2º treinamento: gravações reais do grupo</h2>
+  <p>Depois de validar o processo com dados sintéticos, o grupo gravou <b>um acorde de cada</b> no violão, com o celular: Dó, Ré, Mi, Fá, Sol e Lá
+  (pasta <code>AudiosTeste/</code>, arquivos .m4a de 4 a 10 s com uma batida cada). Essas gravações foram a <b>base</b> do novo dataset.</p>
+
+  <h3>Conferência das gravações</h3>
+  <p>Antes do treino, cada gravação passou pela análise harmônica do sistema para confirmar o rótulo:</p>
+  <table>
+    <tr><th>Arquivo</th><th>Notas mais fortes</th><th>Análise harmônica</th><th>Classe usada</th></tr>
+    <tr><td>Do</td><td>C, E, G</td><td>C (79%)</td><td><b>C</b></td></tr>
+    <tr><td>Re</td><td>D, A, F#</td><td>D (62%)</td><td><b>D</b></td></tr>
+    <tr><td>Mi</td><td>B, E, G (quase nada de G#)</td><td>Em (95%)</td><td><b>Em</b></td></tr>
+    <tr><td>Fa</td><td>C, F, A</td><td>F (97%)</td><td><b>F</b></td></tr>
+    <tr><td>Sol</td><td>B, G, D</td><td>G (96%)</td><td><b>G</b></td></tr>
+    <tr><td>La</td><td>A, E, C#</td><td>A (93%)</td><td><b>A</b></td></tr>
+  </table>
+  <p>A gravação "Mi" tem a nota Sol (G) e quase nenhuma Sol# (G#): é um <b>Mi menor</b>, não Mi maior. Por isso a classe se chama Em.</p>
+
+  <h3>Como o dataset foi montado (<i>data augmentation</i>)</h3>
+  <p>Uma gravação por acorde é pouco para treinar uma IA. A solução foi gerar <b>variações</b> de cada gravação, como se o mesmo acorde tivesse sido gravado
+  em condições diferentes (script <code>tests/gerar-dataset-real.js</code>), e completar com acordes sintéticos do 1º treino, que trazem outras formações e timbres:</p>
+  <table>
+    <tr><th>Variação aplicada à gravação real</th><th>O que simula</th></tr>
+    <tr><td>Desafinação de até ±25 cents (reamostragem)</td><td>Violão um pouco desafinado</td></tr>
+    <tr><td>Janela começando de 0,08 s antes até 0,6 s depois do ataque</td><td>Gravação que não começa exatamente no acorde; modo ao vivo</td></tr>
+    <tr><td>Filtro que corta agudos (1,5–6 kHz) ou graves (80–220 Hz)</td><td>Microfones diferentes (celular, notebook)</td></tr>
+    <tr><td>Eco curto com 3 reflexões</td><td>Sala com reverberação</td></tr>
+    <tr><td>Volume, ruído de fundo e zumbido de 50/60 Hz</td><td>Ambiente e equipamento</td></tr>
+  </table>
+  <table>
+    <tr><th>Classe</th><th class="c">Treino: variações reais</th><th class="c">Treino: sintéticos</th><th class="c">Teste: variações reais</th><th class="c">Teste: sintéticos</th></tr>
+    <tr><td>C, D, Em, F, G, A (cada)</td><td class="c">60</td><td class="c">40</td><td class="c">15</td><td class="c">10</td></tr>
+    <tr><th>Total (6 classes)</th><th class="c" colspan="2">600 imagens de treino</th><th class="c" colspan="2">150 de teste (inéditas)</th></tr>
+  </table>
+  <figure>
+    <div class="grid6">
+      <figure><img src="img/real-C-001.png"><figcaption>C real</figcaption></figure>
+      <figure><img src="img/real-C-007.png"><figcaption>C real</figcaption></figure>
+      <figure><img src="img/real-Em-005.png"><figcaption>Em real</figcaption></figure>
+      <figure><img src="img/real-F-003.png"><figcaption>F real</figcaption></figure>
+      <figure><img src="img/sint-F-001.png"><figcaption>F sintético</figcaption></figure>
+      <figure><img src="img/real-A-004.png"><figcaption>A real</figcaption></figure>
+    </div>
+    <figcaption>Figura 2 — Imagens do 2º dataset. As gravações reais têm faixas mais irregulares e ruído entre elas, diferente do som sintético, mais "limpo".</figcaption>
+  </figure>
+
+  <h3>Treino e instalação</h3>
+  <p>As 600 imagens foram reunidas em um projeto do Teachable Machine (<code>resultados/acordes-reais-teachable-machine.tm</code>), aberto pela opção
+  <i>Open project from file</i> e treinado com a mesma configuração do 1º treino (50 épocas, lote 16, taxa 0,001). O modelo exportado em TensorFlow.js
+  substituiu o anterior em <code>model/</code>; o modelo do 1º treino foi guardado em <code>model-v1-sintetico/</code>. O sistema lê os rótulos do
+  <code>metadata.json</code>, então nenhuma linha de código precisou mudar para passar de 5 para 6 classes.</p>
+
+  <h3>Resultados (150 áudios de teste, pelo caminho completo do sistema)</h3>
+  <div class="kpis">
+    <div class="kpi"><div class="v">92,0%</div><div class="l">IA, todos os testes<br>138 de 150 áudios</div></div>
+    <div class="kpi"><div class="v">97,8%</div><div class="l">IA, variações das gravações reais<br>88 de 90</div></div>
+    <div class="kpi"><div class="v">97,3%</div><div class="l">Análise harmônica (sem IA)<br>146 de 150</div></div>
+  </div>
+  <table>
+    <tr><th>Classe</th><th class="c">IA: variações reais</th><th class="c">IA: sintéticos</th><th>Erros da IA</th><th class="c">Análise harmônica</th></tr>
+    <tr><td>C</td><td class="c">15/15</td><td class="c">10/10</td><td>—</td><td class="c">25/25</td></tr>
+    <tr><td>D</td><td class="c">13/15</td><td class="c">10/10</td><td>2× Em (reais)</td><td class="c">24/25</td></tr>
+    <tr><td>Em</td><td class="c">15/15</td><td class="c">5/10</td><td>3× D, 1× C, 1× G (sintéticos)</td><td class="c">25/25</td></tr>
+    <tr><td>F</td><td class="c">15/15</td><td class="c">10/10</td><td>—</td><td class="c">25/25</td></tr>
+    <tr><td>G</td><td class="c">15/15</td><td class="c">8/10</td><td>1× A, 1× Em (sintéticos)</td><td class="c">24/25</td></tr>
+    <tr><td>A</td><td class="c">15/15</td><td class="c">7/10</td><td>2× G, 1× C (sintéticos)</td><td class="c">23/25</td></tr>
+    <tr><th>Total</th><th class="c">88/90 (97,8%)</th><th class="c">50/60 (83,3%)</th><th></th><th class="c">146/150 (97,3%)</th></tr>
+  </table>
+  <p>As <b>gravações originais completas</b> também foram enviadas ao sistema: as 6 foram reconhecidas pela IA com certeza de 99–100%, e a análise
+  harmônica concordou em todas. Analisando janelas que começam cada vez mais tarde no som (como no modo ao vivo), a IA se mantém correta durante o
+  primeiro 1,5 s depois do ataque. Depois disso, quando o som já está fraco, a certeza cai e aparecem erros (por exemplo, F e A respondidos como Em a
+  partir de 3 s), porque o treino só incluiu janelas até 0,6 s depois do ataque.</p>
+  <p><b>Atenção ao interpretar.</b> As variações de teste são inéditas (sementes diferentes do treino), mas vêm <b>da mesma gravação</b> usada no treino. O
+  número de 97,8% mede a robustez a ruído, microfone, afinação e posição da janela, <b>não</b> a capacidade de reconhecer outro violão ou outra pessoa
+  tocando. Para medir isso é preciso gravar novos acordes que fiquem só no teste.</p>
+  <figure>
+    <img src="img/resultado-real-La.jpg" style="width:62%">
+    <figcaption>Figura 3 — Gravação real "La.m4a" enviada ao sistema: Lá maior (A) identificado pela IA com certeza alta, com teclado e diagrama no violão.</figcaption>
+  </figure>
+</section>
+
+<!-- ===================================================== 9 -->
+<section>
+  <h2><span class="n">9</span>Evidências visuais do funcionamento</h2>
   <div class="duo">
     <figure style="margin-top:0">
       <img src="img/tm-previa.jpg" style="width:100%">
-      <figcaption>Figura 2 — Teachable Machine após o treino (<i>Model Trained</i>): imagem de teste inédita de G classificada como G com 97%.</figcaption>
+      <figcaption>Figura 4 — 1º treino: Teachable Machine após o treino (<i>Model Trained</i>): imagem de teste inédita de G classificada como G com 97%.</figcaption>
     </figure>
     <figure style="margin-top:0">
       <img src="img/dataset.png" style="width:100%">
-      <figcaption>Figura 3 — Página "Criar dataset" do sistema, para gerar imagens a partir de gravações reais.</figcaption>
+      <figcaption>Figura 5 — Página "Criar dataset" do sistema, para gerar imagens a partir de gravações reais.</figcaption>
     </figure>
   </div>
   <figure>
     <img src="img/resultado-ia.png" style="width:80%">
-    <figcaption>Figura 4 — Sistema com o modelo ativo: acorde de Ré maior (D) identificado pela IA, com notas, nível de certeza, teclado e diagrama no violão.</figcaption>
+    <figcaption>Figura 6 — Sistema com o modelo do 1º treino: acorde de Ré maior (D) identificado pela IA, com notas, nível de certeza, teclado e diagrama no violão.</figcaption>
   </figure>
 </section>
 
@@ -393,7 +477,7 @@ async function predict(canvas) {
   <div class="duo">
     <figure style="margin-top:0">
       <img src="img/detalhes-ia.png" style="width:100%">
-      <figcaption>Figura 5 — Detalhes técnicos para Lá menor: a IA dá 95,6% para Am e a análise harmônica concorda; abaixo, o cromagrama e o espectrograma enviado ao modelo.</figcaption>
+      <figcaption>Figura 7 — Detalhes técnicos para Lá menor (modelo do 1º treino): a IA dá 95,6% para Am e a análise harmônica concorda; abaixo, o cromagrama e o espectrograma enviado ao modelo.</figcaption>
     </figure>
     <div>
       <h3 style="margin-top:0">Espectrogramas por acorde</h3>
@@ -406,10 +490,10 @@ async function predict(canvas) {
         <figure><img src="img/espectro-D.png"><figcaption>D</figcaption></figure>
         <figure><img src="img/espectro-G7.png"><figcaption>G7</figcaption></figure>
       </div>
-      <p style="font-size:8.8pt;color:var(--muted);margin-top:6pt">Figura 6 — Espectrogramas (2 s; C2 a C7) gerados com os mesmos parâmetros do sistema.</p>
+      <p style="font-size:8.8pt;color:var(--muted);margin-top:6pt">Figura 8 — Espectrogramas (2 s; C2 a C7) gerados com os mesmos parâmetros do sistema.</p>
       <figure>
         <img src="img/tela-inicial.png" style="width:100%">
-        <figcaption>Figura 7 — Tela inicial: escolha entre microfone e arquivo e os três passos de uso.</figcaption>
+        <figcaption>Figura 9 — Tela inicial: escolha entre microfone e arquivo e os três passos de uso.</figcaption>
       </figure>
     </div>
   </div>
@@ -417,7 +501,9 @@ async function predict(canvas) {
 
 <!-- ===================================================== 9 -->
 <section>
-  <h2><span class="n">9</span>Análise crítica e limitações</h2>
+  <h2><span class="n">10</span>Análise crítica e limitações</h2>
+  <p>As respostas 1 a 5 tratam do 1º treino (dataset sintético, seção 7). Os resultados do 2º treino, com gravações reais, e seus cuidados de
+  interpretação estão na seção 8; as melhorias e limitações abaixo já consideram os dois.</p>
 
   <div class="qa"><div class="q">1. O modelo conseguiu classificar corretamente as imagens?</div>
   <p>Na maior parte, sim. C foi reconhecido em 100% dos testes, e D e Am em 93%. As classes G e Em tiveram o pior desempenho (73%): elas concentram 8 dos 10 erros.</p></div>
@@ -448,7 +534,8 @@ async function predict(canvas) {
 
   <div class="qa"><div class="q">6. O que poderia ser melhorado?</div>
   <ul>
-    <li><b>Treinar com gravações reais</b> de vários violões, guitarras, pessoas, microfones e ambientes. É a melhoria mais importante.</li>
+    <li><b>Mais gravações reais</b> de vários violões, guitarras, pessoas, microfones e ambientes. O 2º treino (seção 8) mostrou o caminho com uma
+    gravação por acorde; com várias, o teste poderia usar gravações que a IA nunca ouviu. É a melhoria mais importante.</li>
     <li>Incluir uma classe <b>"outro / silêncio"</b>, para o modelo poder responder "não é nenhum dos acordes conhecidos".</li>
     <li>Adicionar mais exemplos de <b>G e Em</b>, as classes mais confundidas, e mais acordes (A, E, Dm, F, com sétima).</li>
     <li>Usar o cromagrama como imagem, que já agrupa as oitavas e destaca as notas, ou o projeto de <b>áudio</b> do Teachable Machine.</li>
@@ -457,8 +544,10 @@ async function predict(canvas) {
 
   <h3>Limitações identificadas</h3>
   <ol>
-    <li><b>Conjunto fechado:</b> o modelo só reconhece C, G, D, Am e Em e força uma dessas respostas para qualquer som.</li>
-    <li><b>Dados sintéticos:</b> o desempenho com instrumentos reais ainda precisa ser medido com gravações do grupo.</li>
+    <li><b>Conjunto fechado:</b> o modelo atual só reconhece C, D, Em, F, G e A e força uma dessas respostas para qualquer som.</li>
+    <li><b>Poucas gravações reais:</b> o 2º treino partiu de uma única gravação por acorde, de um só violão e microfone. O desempenho com outros
+    instrumentos e pessoas ainda precisa ser medido com gravações novas, usadas só no teste.</li>
+    <li><b>Som já enfraquecido:</b> janelas que começam mais de 1,5 s depois do ataque perdem certeza e podem errar.</li>
     <li><b>Sensibilidade ao timbre:</b> sons diferentes dos do treino reduzem a acurácia (caso do G de outro gerador).</li>
     <li><b>Um acorde por vez:</b> o sistema analisa janelas de 2 s e não acompanha trocas rápidas de acorde dentro de uma música.</li>
   </ol>
@@ -466,7 +555,7 @@ async function predict(canvas) {
 
 <!-- ===================================================== 10 -->
 <section>
-  <h2><span class="n">10</span>Referências</h2>
+  <h2><span class="n">11</span>Referências</h2>
   <ol>
     <li>GOOGLE. <i>Teachable Machine</i>. Disponível em: https://teachablemachine.withgoogle.com/.</li>
     <li>TENSORFLOW. <i>TensorFlow.js</i> e biblioteca <code>@teachablemachine/image</code>. Disponível em: https://www.tensorflow.org/js e https://github.com/googlecreativelab/teachablemachine-community.</li>
@@ -474,11 +563,12 @@ async function predict(canvas) {
     <li>FUJISHIMA, T. Realtime Chord Recognition of Musical Sound: a System Using Common Lisp Music. In: <i>International Computer Music Conference (ICMC)</i>, 1999.</li>
     <li>MÜLLER, M. <i>Fundamentals of Music Processing: Audio, Analysis, Algorithms, Applications</i>. Springer, 2015.</li>
     <li>MDN Web Docs. <i>Web Audio API</i> e <i>MediaDevices.getUserMedia()</i>. Disponível em: https://developer.mozilla.org/.</li>
-    <li>Dataset: gerado pelo próprio grupo com o script <code>tests/gerar-dataset-sintetico.js</code> (síntese aditiva de acordes de violão), disponível no repositório do projeto.</li>
+    <li>Dataset: gerado pelo próprio grupo. 1º treino: <code>tests/gerar-dataset-sintetico.js</code> (síntese aditiva de acordes de violão). 2º treino:
+    <code>tests/gerar-dataset-real.js</code> (variações das gravações do grupo em <code>AudiosTeste/</code> + exemplos sintéticos). Ambos no repositório do projeto.</li>
   </ol>
   <h3>Código-fonte e reprodução</h3>
   <p>Repositório: https://github.com/GuilhermeElias991/TrabalhoMusica. Para executar: <code>node server.js</code> e acessar <code>http://localhost:5173</code>.
-  O dataset pode ser recriado com <code>node tests/gerar-dataset-sintetico.js</code>, e os resultados dos testes estão na pasta <code>resultados/</code>.</p>
+  Os datasets podem ser recriados com <code>node tests/gerar-dataset-sintetico.js</code> e <code>node tests/gerar-dataset-real.js</code>, e os resultados dos testes estão na pasta <code>resultados/</code>.</p>
 </section>
 
 </body>

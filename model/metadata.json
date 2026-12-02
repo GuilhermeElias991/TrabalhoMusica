@@ -1,1 +1,1 @@
-{"tfjsVersion":"1.7.4","tmVersion":"2.4.19","packageVersion":"0.8.4-alpha2","packageName":"@teachablemachine/image","timeStamp":"2026-11-27T12:29:27.129Z","userMetadata":{},"modelName":"tm-my-image-model","labels":["C","G","D","Am","Em"],"imageSize":224}
+{"tfjsVersion":"1.7.4","tmVersion":"2.4.19","packageVersion":"0.8.4-alpha2","packageName":"@teachablemachine/image","timeStamp":"2026-12-02T02:27:53.845Z","userMetadata":{},"modelName":"tm-my-image-model","labels":["C","D","Em","F","G","A"],"imageSize":224}
