@@ -28,7 +28,11 @@ const VOICINGS = {
   D: [[50, 57, 62, 66], [50, 57, 62, 66, 69], [50, 57, 62, 66, 69, 74]],
   Am: [[45, 52, 57, 60, 64], [45, 52, 57, 60, 64, 69], [57, 64, 69, 72, 76]],
   Em: [[40, 47, 52, 55, 59, 64], [52, 59, 64, 67, 71], [40, 47, 52, 55, 59]],
+  // usados pelo dataset com gravações reais (tests/gerar-dataset-real.js)
+  F: [[41, 48, 53, 57, 60, 65], [53, 57, 60, 65], [41, 48, 53, 57, 60], [48, 53, 57, 60, 65]],
+  A: [[45, 52, 57, 61, 64], [45, 52, 57, 61, 64, 69], [57, 64, 69, 73, 76]],
 };
+const CLASSES = ['C', 'G', 'D', 'Am', 'Em']; // classes deste dataset sintético
 
 // gerador pseudoaleatório com semente (reprodutível)
 function rng(seed) {
@@ -101,8 +105,9 @@ function chunk(type, data) {
   const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td));
   return Buffer.concat([len, td, crc]);
 }
-function spectroPng(samples, sampleRate) {
-  const img = F.spectrogramImage(samples, sampleRate, { start: F.findOnset(samples, sampleRate) });
+function spectroPng(samples, sampleRate, start) {
+  if (start == null) start = F.findOnset(samples, sampleRate);
+  const img = F.spectrogramImage(samples, sampleRate, { start });
   const w = img.width, h = img.height;
   const raw = Buffer.alloc((w * 3 + 1) * h);
   for (let y = 0; y < h; y++) {
@@ -126,10 +131,13 @@ function wav(samples, sr) {
   return b;
 }
 
+module.exports = { VOICINGS, rng, synth, spectroPng, wav };
+
 // -------------------------------------------------------------------- main
+if (require.main === module) {
 fs.rmSync(OUT, { recursive: true, force: true });
 const t0 = Date.now();
-Object.keys(VOICINGS).forEach((cls, ci) => {
+CLASSES.forEach((cls, ci) => {
   for (const [set, n, base] of [['treino', N_TRAIN, 1000], ['teste', N_TEST, 900000]]) {
     const dir = path.join(OUT, set, cls);
     fs.mkdirSync(dir, { recursive: true });
@@ -148,3 +156,4 @@ Object.keys(VOICINGS).forEach((cls, ci) => {
   console.log(`${cls}: ${N_TRAIN} treino + ${N_TEST} teste`);
 });
 console.log(`Dataset em ${OUT} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+}
